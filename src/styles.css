@@ -292,3 +292,11 @@
   .employee-schedules-page .locations-filters > label:last-child { grid-column: auto; }
   .locations-dialog.schedule-bulk-dialog .schedule-bulk-two { grid-template-columns: minmax(0, 1fr); }
 }
+/* P7-07 Navigation: Scheduling collapsible group */
+.ta-scheduling-group { width: 100%; min-width: 0; }
+.ta-scheduling-group .ta-scheduling-parent { width: 100%; }
+.ta-scheduling-chevron { margin-left: auto; transition: transform .18s ease; }
+.ta-scheduling-chevron-open { transform: rotate(180deg); }
+.ta-scheduling-subnav { display: grid; gap: 3px; padding: 4px 0 8px 20px; }
+.ta-scheduling-subnav .ta-scheduling-child { width: 100%; min-width: 0; padding-left: 15px; font-size: .91em; }
+.ta-scheduling-subnav .ta-scheduling-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
