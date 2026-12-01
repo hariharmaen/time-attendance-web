@@ -1,0 +1,26 @@
+/* Employees-only header refinement; do not affect CRUD dialogs or other pages. */
+.employees-page .title-row { align-items: center; }
+.employees-page .title-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.employees-page .title-actions .primary-btn,
+.employees-page .title-actions .filter-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  width: auto;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .employees-page .title-row { align-items: stretch; }
+  .employees-page .title-actions { justify-content: flex-start; }
+}
+@media (max-width: 420px) {
+  .employees-page .title-actions > button { flex: 1 1 auto; min-width: 0; }
+}
