@@ -300,3 +300,86 @@
 .ta-scheduling-subnav { display: grid; gap: 3px; padding: 4px 0 8px 20px; }
 .ta-scheduling-subnav .ta-scheduling-child { width: 100%; min-width: 0; padding-left: 15px; font-size: .91em; }
 .ta-scheduling-subnav .ta-scheduling-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* P7-08A Attendance form — scoped to attendance page only */
+.attendance-management .ta-attendance-filters {display:grid;grid-template-columns:repeat(3,minmax(160px,1fr)) auto;gap:14px;align-items:end;padding:16px 20px;}
+.attendance-management .ta-attendance-filters label {min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;}
+.attendance-management .ta-attendance-filters input,.attendance-management .ta-attendance-filters select {width:100%;min-width:0;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--border,#d8dee8);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit;}
+.attendance-management .ta-attendance-muted {font-size:12px;opacity:.65;}
+@media(max-width:860px){.attendance-management .ta-attendance-filters {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.attendance-management .ta-attendance-filters {grid-template-columns:1fr;}}
+
+/* P7-08B scoped exceptions form and detail styling */
+.ta-exceptions .ta-exceptions-filters {display:grid;grid-template-columns:repeat(4,minmax(140px,1fr)) auto;gap:14px;align-items:end;padding:16px 20px;}
+.ta-exceptions .ta-exceptions-filters label,.ta-exceptions .ta-exceptions-dialog form label {min-width:0;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;}
+.ta-exceptions .ta-exceptions-filters select,.ta-exceptions .ta-exceptions-filters input,.ta-exceptions .ta-exceptions-dialog select,.ta-exceptions .ta-exceptions-dialog textarea {box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--border,#d8dee8);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit;}
+.ta-exceptions .ta-exceptions-muted {font-size:12px;opacity:.65;}
+.ta-exceptions .ta-exceptions-dialog {max-height:85vh;overflow-y:auto;}
+.ta-exceptions .ta-exceptions-detail {display:grid;gap:10px;margin:16px 0;}
+.ta-exceptions .ta-exceptions-detail > div {display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;overflow-wrap:anywhere;}
+.ta-exceptions .ta-exceptions-detail b {font-size:13px;}
+@media(max-width:1000px){.ta-exceptions .ta-exceptions-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.ta-exceptions .ta-exceptions-filters{grid-template-columns:1fr;}.ta-exceptions .ta-exceptions-detail > div{grid-template-columns:1fr;gap:3px;}}
+
+/* P7-08C Attendance grouped nav and manual correction */
+.ta-attendance-group { width: 100%; min-width: 0; }
+.ta-attendance-group .ta-attendance-parent { width: 100%; }
+.ta-attendance-chevron { margin-left: auto; transition: transform .18s ease; }
+.ta-attendance-chevron-open { transform: rotate(180deg); }
+.ta-attendance-subnav { display: grid; gap: 3px; padding: 4px 0 8px 20px; }
+.ta-attendance-subnav .ta-attendance-child { width: 100%; min-width: 0; padding-left: 15px; font-size: .91em; }
+.ta-attendance-subnav .ta-attendance-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ta-manual-correction .ta-correction-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; align-items: end; padding: 16px 20px 20px; }
+.ta-manual-correction .ta-correction-grid label { display: flex; flex-direction: column; min-width: 0; gap: 7px; font-weight: 600; font-size: 13px; }
+.ta-manual-correction .ta-correction-grid input,.ta-manual-correction .ta-correction-grid select,.ta-manual-correction .ta-correction-grid textarea { width: 100%; min-width: 0; box-sizing: border-box; min-height: 40px; border: 1px solid var(--border, #d5dbe4); border-radius: 8px; padding: 9px 11px; background: var(--surface, #fff); color: inherit; font: inherit; }
+.ta-manual-correction .ta-correction-reason,.ta-manual-correction .ta-correction-actions { grid-column: 1/-1; }
+.ta-manual-correction .ta-correction-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.ta-manual-correction .ta-correction-hint { margin: 0 20px 20px; font-size: 12px; opacity: .8; }
+.ta-correction-notice { padding: 12px 16px; border: 1px solid #9abfa7; border-radius: 8px; margin-top: 12px; }
+@media (max-width: 720px) { .ta-manual-correction .ta-correction-grid { grid-template-columns: 1fr; } }
+
+/* P7-08C.2: consistent attendance correction controls */
+.ta-manual-correction .ta-correction-find-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.ta-manual-correction .ta-correction-employee-paging { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted, #64748b); }
+.ta-manual-correction .ta-correction-employee-paging button { border: 1px solid var(--border, #d5dbe4); background: var(--surface, #fff); padding: 8px 10px; border-radius: 8px; min-height: 38px; cursor: pointer; color: inherit; font: inherit; }
+.ta-manual-correction .ta-correction-employee-paging button:disabled { cursor: not-allowed; opacity: .45; }
+.ta-manual-correction .ta-correction-find-actions > button { width: auto !important; min-width: 160px; min-height: 40px; flex: none; }
+.ta-manual-correction .ta-correction-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: nowrap; }
+.ta-manual-correction .ta-correction-actions > button { width: auto !important; min-width: 155px; min-height: 40px; flex: 0 0 auto; }
+@media(max-width: 650px) {
+ .ta-manual-correction .ta-correction-find-actions { align-items: stretch; flex-direction: column; }
+ .ta-manual-correction .ta-correction-find-actions > button { width: 100% !important; }
+ .ta-manual-correction .ta-correction-actions > button { flex: 1 1 0; min-width: 0; }
+}
+
+/* P7-08C.4: manual correction actions, equal button dimensions */
+.ta-manual-correction .ta-correction-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ta-manual-correction .ta-correction-actions > button {
+  box-sizing: border-box;
+  width: 172px !important;
+  min-width: 172px;
+  max-width: 172px;
+  min-height: 40px;
+  flex: 0 0 172px;
+  margin: 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .ta-manual-correction .ta-correction-actions {
+    flex-wrap: nowrap;
+  }
+  .ta-manual-correction .ta-correction-actions > button {
+    width: auto !important;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 0;
+  }
+}
