@@ -7,6 +7,8 @@ export type ResolutionType = 'manual_approve' | 'manual_correct' | 'reject' | 'l
 export interface AttendanceException {
   id: number;
   employee_id: number | null;
+  emp_code: string | null;
+  employee_name: string | null;
   work_date: string | null;
   raw_punch_id: number | null;
   attendance_id: number | null;
@@ -19,11 +21,12 @@ export interface AttendanceException {
   resolution_type: ResolutionType | 'ignore' | null;
   resolution_note: string | null;
   resolved_by: string | null;
+  resolved_by_name: string | null;
   resolved_at: string | null;
   created_at: string;
   updated_at: string | null;
 }
-export interface ExceptionFilters { status?: ExceptionStatus; exception_type?: ExceptionType; work_date?: string; employee_id?: number; }
+export interface ExceptionFilters { status?: ExceptionStatus; exception_type?: ExceptionType; work_date?: string; employee_code?: string; }
 export interface ExceptionList { data: AttendanceException[]; meta: { page: number; limit: number; total: number }; }
 export interface ExceptionOne { data: AttendanceException; }
 function validRow(x: AttendanceException): boolean {
@@ -41,7 +44,7 @@ export const exceptionsApi = {
     if (filters.status) query.set('status', filters.status);
     if (filters.exception_type) query.set('exception_type', filters.exception_type);
     if (filters.work_date) query.set('work_date', filters.work_date);
-    if (filters.employee_id) query.set('employee_id', String(filters.employee_id));
+    if (filters.employee_code) query.set('employee_code', filters.employee_code);
     const response = await apiRequest<ExceptionList>('/api/v1/attendance-exceptions', {
       headers: authorizationHeader(session), query, signal,
     });
