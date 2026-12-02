@@ -20,3 +20,10 @@ Thumbs.db
 # Local backups and historical patches
 *.bak
 patches/*.patch
+
+# Historical P7-08 installation artifacts
+/scripts/P7-08C2-manual-correction.patch
+/scripts/P7-08C3-manual-correction.patch
+/scripts/apply-p708*.ps1
+/scripts/p708*.css
+/docs/P7-08C4_HANDOFF.md
