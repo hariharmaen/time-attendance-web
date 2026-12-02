@@ -45,6 +45,16 @@ function one(value: { data: Employee }): Employee {
   return value.data;
 }
 export const employeesApi = {
+  async search(session: AuthSession, term: string, signal?: AbortSignal): Promise<Page> {
+    const query = new URLSearchParams({ page: '1', limit: '10', search: term.trim() });
+    const result = await apiRequest<Page>('/api/v1/employees', { headers: authorizationHeader(session), query, signal });
+    if (!result || !Array.isArray(result.data) || !result.meta ||
+      result.meta.page !== 1 || !Number.isSafeInteger(result.meta.total) || result.meta.total < 0 ||
+      result.meta.limit !== 10 || result.data.length > 10 || !result.data.every(validEmployee)) {
+      throw new ApiError('invalid-response', 'Unexpected employee search response.');
+    }
+    return result;
+  },
   async list(session: AuthSession, page: number, filters: EmployeeFilters, signal?: AbortSignal): Promise<Page> {
     const query = new URLSearchParams({ page: String(page), limit: '20' });
     if (filters.level_id) query.set('level_id', String(filters.level_id));

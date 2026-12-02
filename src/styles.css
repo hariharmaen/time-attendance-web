@@ -383,3 +383,56 @@
     flex: 1 1 0;
   }
 }
+
+/* P7-09A — Reason filters, reuse master-data table and dialogs. */
+.reasons-filters{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+.reasons-filters label{display:flex;flex-direction:column;gap:4px;color:#64758b;font-size:11px;font-weight:600}
+.reasons-filters input,.reasons-filters select{min-width:135px;height:37px;border:1px solid #dce5ef;border-radius:8px;padding:0 10px;background:#fff;color:#26394d;font:inherit}
+@media(max-width:760px){.reasons-filters{width:100%}.reasons-filters label{flex:1}.reasons-filters input,.reasons-filters select{width:100%;min-width:0}}
+
+/* P7-09B Employee Reasons: compact directory picker and request dialogs. */
+.ta-er-filters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.ta-er-filters label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#51647b}
+.ta-er-filters select,.ta-er-filters input,.ta-er-dialog form select,.ta-er-dialog form textarea,.ta-er-dialog form input{border:1px solid #dce5ef;border-radius:8px;padding:9px;font:inherit;background:#fff;color:#26394d;max-width:100%}
+.ta-er-dialog{width:min(600px,100%)}
+.ta-er-dialog form>label{display:flex;flex-direction:column;gap:6px}
+.ta-er-detail{display:grid;gap:10px;margin-top:14px}.ta-er-detail>div{display:grid;grid-template-columns:125px 1fr;gap:10px;font-size:12px}.ta-er-detail b{color:#718198}.ta-er-detail span{overflow-wrap:anywhere}
+.ta-er-employee-picker{border:1px solid #dce5ef;border-radius:8px;padding:8px}
+.ta-er-employee-list{display:grid;gap:3px;max-height:144px;overflow-y:auto}
+.ta-er-employee-list button{border:1px solid transparent;border-radius:6px;text-align:left;background:#f7f9fc;padding:8px;cursor:pointer;color:#394c66}
+.ta-er-employee-list button.ta-er-selected{border-color:#3678c8;background:#edf4ff}
+.ta-er-picker-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#65758b}
+.ta-er-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ta-er-time-grid label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#4d5f74}
+@media(max-width:600px){.ta-er-time-grid{grid-template-columns:1fr}.ta-er-detail>div{grid-template-columns:1fr}.ta-er-filters{width:100%}}
+
+/* P7-09B.1 UI: stable employee autocomplete — do not reflow/center the dialog while typing. */
+.ta-er-employee-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ta-er-employee-field>label{font-size:11px;font-weight:700;color:#4d5f74}
+.ta-er-employee-picker{position:relative;display:block;width:100%;min-width:0;box-sizing:border-box;padding:0;border:0;background:transparent}
+.ta-er-dialog form .ta-er-employee-picker>input[type="search"]{
+  display:block;width:100%;min-width:0;height:40px;box-sizing:border-box;
+  border:1px solid #dce5ef;border-radius:8px;padding:0 12px;
+  font-size:13px;line-height:1.4;color:#26394d;background:#fff;
+}
+.ta-er-dialog form .ta-er-employee-picker>input[type="search"]:focus-visible{
+  outline:2px solid #8cb3ff;outline-offset:1px;border-color:#407ee0;
+}
+.ta-er-employee-help{min-height:18px;font-size:11px;line-height:18px;color:#76869a;overflow-wrap:anywhere}
+.ta-er-employee-confirmed{color:#24734f}
+.ta-er-employee-popover{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:10;
+  padding:5px;border:1px solid #dce5ef;border-radius:8px;background:#fff;
+  box-shadow:0 8px 24px rgba(20,38,59,.14);
+}
+.ta-er-employee-list{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow-y:auto}
+.ta-er-employee-list button{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;
+  width:100%;text-align:left;padding:9px 10px;border:0;border-radius:6px;
+  background:#fff;font:inherit;font-size:12px;color:#394c66;cursor:pointer;
+}
+.ta-er-employee-list button:hover,.ta-er-employee-list button:focus-visible{background:#edf4ff;outline-color:#8cb3ff}
+.ta-er-employee-list button strong{color:#26394d;font-size:12px}
+.ta-er-employee-list button span{overflow-wrap:anywhere}
+.ta-er-employee-result-message,.ta-er-employee-result-meta{padding:7px 9px;font-size:11px;line-height:1.5;color:#65758b}
+.ta-er-employee-result-meta{border-top:1px solid #edf1f5}
+.ta-er-employee-result-error{color:#b45854}

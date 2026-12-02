@@ -1,0 +1,11 @@
+/* P7-09C.1: collapsible navigation and accessible sign-out. */
+.sidebar nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+.sidebar .side-footer{flex-shrink:0;background:#fff;position:relative;z-index:1;}
+.ta-requests-group,.ta-requests-parent{width:100%;min-width:0;}
+.ta-requests-chevron{margin-left:auto;transition:transform .18s ease;}
+.ta-requests-chevron-open{transform:rotate(180deg);}
+.ta-requests-subnav{display:grid;gap:3px;padding:4px 0 8px 20px;}
+.ta-requests-child{width:100%;min-width:0;padding-left:15px;font-size:.91em;}
+.ta-requests-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ta-top-signout{border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:#315a90;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap;}
+.ta-top-signout:hover{background:#edf4ff;}
