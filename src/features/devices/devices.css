@@ -1,0 +1,37 @@
+/* P7-11A — isolated Device Management styling */
+.ta-devices-filters{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:14px;padding:20px;align-items:end}
+.ta-devices-filters>div,.ta-devices-grid>div{min-width:0;display:flex;flex-direction:column;gap:6px}
+.ta-devices label{display:block;font-size:12px;font-weight:600;color:#475569}
+.ta-devices input:not([type=checkbox]),.ta-devices select{width:100%;min-width:0;min-height:39px;padding:8px 11px;border:1px solid #d8e1ed;border-radius:8px;background:white;color:#334155;font:inherit;box-sizing:border-box}
+.ta-devices input:focus,.ta-devices select:focus{outline:2px solid #a5b4fc;outline-offset:1px}
+.ta-devices-actions{display:flex;align-items:center;gap:9px}
+.ta-devices-actions button{border:1px solid #d8e1ed;background:white;border-radius:7px;padding:6px 10px;cursor:pointer;color:#334155}
+.ta-devices-actions button:disabled{opacity:.5;cursor:default}
+.ta-devices-backdrop{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(25,35,54,.44)}
+.ta-devices-dialog{background:#fff;color:#334155;box-sizing:border-box;border-radius:12px;padding:24px;width:min(590px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;box-shadow:0 16px 50px rgba(25,35,54,.15)}
+.ta-devices-dialog h2{font-size:19px;margin:0 0 6px}.ta-devices-dialog>p{font-size:12px;color:#64748b;margin:0 0 20px}
+.ta-devices-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ta-devices-checkbox{display:flex!important;align-items:center;gap:8px;margin:19px 0}
+.ta-devices-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.ta-devices-footer button{border:1px solid #d8e1ed;background:#fff;border-radius:8px;padding:10px 15px;cursor:pointer}
+.ta-devices-footer button:last-child{background:#5969e8;color:#fff;border-color:#5969e8}
+.ta-devices-error,.ta-devices-notice{padding:12px 14px;margin:12px 0;border-radius:9px;font-size:13px}
+.ta-devices-error{background:#fff5f5;color:#a33939;display:flex;gap:8px}
+.ta-devices-notice{background:#f1f9f4;color:#306549}
+.ta-devices-hint,.ta-devices-empty{padding:12px 20px;font-size:12px;color:#64748b}
+@media(max-width:780px){.ta-devices-filters{grid-template-columns:1fr 1fr}.ta-devices-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.ta-devices-filters{grid-template-columns:1fr}}
+
+/* sidebar only: Devices group uses existing nav-link sizing */
+.ta-devices-nav-group{width:100%;min-width:0}
+.ta-devices-nav-group>button{width:100%}
+.ta-devices-nav-group>button svg:last-child{margin-left:auto}
+.ta-devices-nav-sub{display:flex;flex-direction:column;padding-left:16px}
+.ta-devices-nav-sub .nav-link{width:100%;font-size:11px;min-width:0}
+
+/* P7-11B: Device Management header button alignment */
+.ta-devices .title-row {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.ta-devices .title-row>div:first-child {flex:1 1 360px;min-width:0}
+.ta-devices .title-actions {display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end;flex-wrap:nowrap!important;gap:10px;flex:0 0 auto;margin:0}
+.ta-devices .title-actions button {display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:38px;min-width:max-content;white-space:nowrap;margin:0!important}
+@media(max-width:520px){.ta-devices .title-actions {width:100%;justify-content:flex-start}}

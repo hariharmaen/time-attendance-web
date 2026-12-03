@@ -15,7 +15,9 @@ export function readStoredSession(): { session: AuthSession | null; expired: boo
         typeof candidate.expiresAt !== 'number' || !Number.isFinite(candidate.expiresAt)) {
       throw new Error('Invalid session');
     }
-    const session: AuthSession = { accessToken: candidate.accessToken, expiresAt: candidate.expiresAt };
+    const username = typeof candidate.username === 'string' && candidate.username.trim().length <= 64
+      ? candidate.username.trim() : undefined;
+    const session: AuthSession = { accessToken: candidate.accessToken, expiresAt: candidate.expiresAt, ...(username ? { username } : {}) };
     if (!sessionIsActive(session)) {
       sessionStorage.removeItem(KEY);
       return { session: null, expired: true };

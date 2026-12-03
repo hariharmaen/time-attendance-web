@@ -4,6 +4,8 @@ import { apiRequest, ApiError } from '../../lib/api/client';
 export type AuthSession = Readonly<{
   accessToken: string;
   expiresAt: number;
+  /** Display label captured only after a successful login; never used for authorization. */
+  username?: string;
 }>;
 
 interface LoginResponse {
@@ -29,7 +31,7 @@ export async function signIn(username: string, password: string): Promise<AuthSe
   if (!Number.isFinite(expiry) || expiry <= Date.now()) {
     throw new ApiError('invalid-response', 'The server returned an expired session.');
   }
-  return { accessToken: data.access_token, expiresAt: expiry };
+  return { accessToken: data.access_token, expiresAt: expiry, username: username.trim() };
 }
 
 export function sessionIsActive(session: AuthSession | null): session is AuthSession {

@@ -1,5 +1,9 @@
 /* P7-09C.1: collapsible navigation and accessible sign-out. */
-.sidebar nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+.sidebar nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
+.sidebar nav::-webkit-scrollbar{display:none;}
+.sidebar{padding-bottom:10px;}
+.sidebar .nav-caption{margin-top:17px;}
+.sidebar .nav-link{padding-top:9px;padding-bottom:9px;}
 .sidebar .side-footer{flex-shrink:0;background:#fff;position:relative;z-index:1;}
 .ta-requests-group,.ta-requests-parent{width:100%;min-width:0;}
 .ta-requests-chevron{margin-left:auto;transition:transform .18s ease;}
@@ -7,5 +11,15 @@
 .ta-requests-subnav{display:grid;gap:3px;padding:4px 0 8px 20px;}
 .ta-requests-child{width:100%;min-width:0;padding-left:15px;font-size:.91em;}
 .ta-requests-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.ta-top-signout{border:1px solid #dbe5f2;border-radius:8px;background:#fff;color:#315a90;padding:8px 12px;font-size:12px;font-weight:700;white-space:nowrap;}
-.ta-top-signout:hover{background:#edf4ff;}
+/* Profile menu lives in the top-right header; no sign-out/profile in sidebar. */
+.ta-account{position:relative;min-width:0;}
+.ta-account-trigger{display:flex;align-items:center;gap:9px;border:1px solid #e4eaf3;border-radius:10px;background:white;padding:5px 9px 5px 6px;color:#425772;cursor:pointer;font-weight:700;font-size:12px;max-width:210px;}
+.ta-account-trigger:hover,.ta-account-trigger[aria-expanded="true"]{background:#f3f7fd;border-color:#cbdaf1;}
+.ta-account-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.ta-account-avatar{font-size:12px;}
+.ta-account-dropdown{position:absolute;right:0;top:calc(100% + 8px);z-index:80;width:218px;background:white;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 14px 38px #1b355c22;padding:6px;}
+.ta-account-summary{display:flex;gap:10px;align-items:center;padding:11px 10px;color:#536579;font-size:12px;overflow-wrap:anywhere;border-bottom:1px solid #edf0f4;}
+.ta-account-logout{display:flex;align-items:center;gap:10px;width:100%;border:0;background:white;border-radius:8px;color:#b64242;text-align:left;padding:11px 10px;font-size:12px;font-weight:700;cursor:pointer;}
+.ta-account-logout:hover{background:#fff1f1;}
+.ta-account-trigger:focus-visible,.ta-account-logout:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}
+@media(max-width:760px){.ta-account-label{max-width:100px;}.ta-account-trigger{max-width:150px;}}
