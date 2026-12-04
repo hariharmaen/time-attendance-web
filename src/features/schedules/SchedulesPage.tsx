@@ -7,6 +7,8 @@ import { levelsApi, type OrganizationLevel } from '../levels/levels';
 import { worktimesApi, type Worktime } from '../worktimes/worktimes';
 import { schedulesApi, type Schedule, type ScheduleDetail, type SchedulePayload, type DetailPayload } from './schedules';
 import { holidaysApi, type Holiday } from './holidays';
+import { WeeklyRotationPanel } from './WeeklyRotationPanel';
+import { ScheduleCalendarEditor } from './ScheduleCalendarEditor';
 
 const PAGE_SIZE = 20;
 type ScheduleEditor = { mode: 'create' } | { mode: 'edit'; row: Schedule };
@@ -98,6 +100,11 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
   const [detailDelete, setDetailDelete] = useState<ScheduleDetail | null>(null);
   const [copyFrom, setCopyFrom] = useState<ScheduleDetail | null>(null);
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [rotationOpen, setRotationOpen] = useState(false);
+  const [calendarDirty, setCalendarDirty] = useState(false);
+  const [calendarBusy, setCalendarBusy] = useState(false);
+  const [calendarReload, setCalendarReload] = useState(0);
+  const [listVisible, setListVisible] = useState(false);
   const [bulkForm, setBulkForm] = useState<BulkForm>({ ...blankBulk });
   const [bulkPreview, setBulkPreview] = useState<BulkPreview | null>(null);
   const [bulkError, setBulkError] = useState('');
@@ -229,7 +236,7 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
           inserted++;
         }
         setNotice(`Bulk assignment complete: ${inserted} added; ${current.existing.length} existing skipped; ${bulkForm.skipHolidays ? current.holidays.length : 0} holidays skipped.`);
-        setBulkOpen(false); setBulkPreview(null); setDetailPage(1); refreshDetails();
+        setBulkOpen(false); setBulkPreview(null); setDetailPage(1); refreshDetails(); setCalendarReload(n => n + 1);
       } catch (reason) {
         setBulkPreview(null); setDetailPage(1); refreshDetails();
         if (reason instanceof ApiError && reason.status === 401) { onUnauthorized(); return; }
@@ -241,12 +248,12 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
     } finally { setBulkLoading(false); }
   }
   async function copyNextDay() {
-    if (!selected || !copyFrom || busy || holidaysLoading || !!holidaysError) return;
+    if (calendarDirty || calendarBusy || !selected || !copyFrom || busy || holidaysLoading || !!holidaysError) return;
     const payload: DetailPayload = { work_date: nextDate(copyFrom.work_date), worktime_id: copyFrom.worktime_id };
     setBusy(true); setDetailError('');
     try {
       await schedulesApi.createDetail(session, selected.id, payload);
-      setNotice(`Copied worktime to ${payload.work_date}.`); setCopyFrom(null); setDetailPage(1); refreshDetails();
+      setNotice(`Copied worktime to ${payload.work_date}.`); setCopyFrom(null); setDetailPage(1); refreshDetails(); setCalendarReload(n => n + 1);
     } catch (reason) { setCopyFrom(null); failure(reason, setDetailError); }
     finally { setBusy(false); }
   }
@@ -281,10 +288,10 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
     }
     finally { setBusy(false); }
   }
-  function beginDetailCreate() { if (!selected) return; setDetailForm({ ...blankDetail }); setDetailEditor({ mode: 'create' }); setDetailError(''); }
-  function beginDetailEdit(row: ScheduleDetail) { setDetailForm({ work_date: row.work_date, worktime_id: row.worktime_id }); setDetailEditor({ mode: 'edit', row }); setDetailError(''); }
+  function beginDetailCreate() { if (calendarDirty || calendarBusy || !selected) return; setDetailForm({ ...blankDetail }); setDetailEditor({ mode: 'create' }); setDetailError(''); }
+  function beginDetailEdit(row: ScheduleDetail) { if (calendarDirty || calendarBusy) return; setDetailForm({ work_date: row.work_date, worktime_id: row.worktime_id }); setDetailEditor({ mode: 'edit', row }); setDetailError(''); }
   async function saveDetail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!selected || !detailEditor || busy) return;
+    event.preventDefault(); if (calendarDirty || calendarBusy || !selected || !detailEditor || busy) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(detailForm.work_date) || !Number.isSafeInteger(detailForm.worktime_id) || detailForm.worktime_id < 1) {
       setDetailError('Select a valid date and worktime.'); return;
     }
@@ -292,18 +299,18 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
     try {
       if (detailEditor.mode === 'create') await schedulesApi.createDetail(session, selected.id, detailForm);
       else await schedulesApi.updateDetail(session, selected.id, detailEditor.row.id, detailForm);
-      setDetailEditor(null); setNotice('Schedule date saved.'); if (detailEditor.mode === 'create') setDetailPage(1); refreshDetails();
+      setDetailEditor(null); setNotice('Schedule date saved.'); if (detailEditor.mode === 'create') setDetailPage(1); refreshDetails(); setCalendarReload(n => n + 1);
     } catch (reason) { failure(reason, setDetailError); } finally { setBusy(false); }
   }
   async function removeDetail() {
-    if (!selected || !detailDelete || busy) return;
+    if (calendarDirty || calendarBusy || !selected || !detailDelete || busy) return;
     setBusy(true); setDetailError('');
-    try { await schedulesApi.removeDetail(session, selected.id, detailDelete.id); setDetailDelete(null); setNotice('Schedule date removed.'); refreshDetails(); }
+    try { await schedulesApi.removeDetail(session, selected.id, detailDelete.id); setDetailDelete(null); setNotice('Schedule date removed.'); refreshDetails(); setCalendarReload(n => n + 1); }
     catch (reason) { setDetailDelete(null); failure(reason, setDetailError); } finally { setBusy(false); }
   }
   return <div className="locations-management">
     <div className="title-row"><div><div className="page-kicker">SCHEDULING / MASTER DATA</div><h1>Schedules</h1><p>Define schedules and assign worktimes to dates.</p></div>
-      <div className="title-actions"><Button variant="filter" disabled={loading} onClick={refresh}><RefreshCw size={16}/> Refresh</Button><Button variant="primary" onClick={beginCreate}><Plus size={16}/> Add schedule</Button></div></div>
+      <div className="title-actions"><Button variant="filter" disabled={loading} onClick={refresh}><RefreshCw size={16}/> Refresh</Button><Button variant="primary" onClick={beginCreate} disabled={calendarBusy}><Plus size={16}/> Add schedule</Button></div></div>
     {notice && <div className="locations-notice" role="status">{notice}</div>}
     {error && !editor && <div className="locations-error" role="alert"><AlertCircle size={17}/>{error}</div>}
     {levelsError && <div className="locations-error" role="status"><AlertCircle size={17}/>{levelsError}</div>}
@@ -311,15 +318,17 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
       {loading ? <p className="locations-loading" role="status">Loading schedules…</p> : rows.length === 0 ? <EmptyState title="No schedules found" description="Add a schedule when you have permission."/> :
       <div className="table-scroll"><table><thead><tr><th>CODE</th><th>NAME</th><th>ORGANIZATION</th><th>ACTIVE</th><th>ACTIONS</th></tr></thead><tbody>
         {rows.map(row => <tr key={row.id}><td><b>{row.code}</b></td><td>{row.name}</td><td>{row.level_id === null ? 'All levels' : levelNames.get(row.level_id) ?? `Level #${row.level_id}`}</td><td>{row.is_active ? 'Active' : 'Inactive'}</td>
-          <td><div className="locations-actions"><button type="button" onClick={() => {setSelected(row);setDetailPage(1);setBulkOpen(false);setBulkPreview(null);}}>Dates / Worktimes</button><button type="button" onClick={() => beginEdit(row)}>Edit</button><button type="button" onClick={() => {setError('');setConfirmDelete(row);}}>Delete</button></div></td></tr>)}
+          <td><div className="locations-actions"><button type="button" onClick={() => { if (selected?.id === row.id || calendarBusy || (calendarDirty && !window.confirm('Discard pending calendar edits before switching schedules?'))) return; setCalendarDirty(false); setCalendarBusy(false); setSelected(row);setDetailPage(1);setBulkOpen(false);setBulkPreview(null);setListVisible(false);}}>Dates / Worktimes</button><button type="button" onClick={() => beginEdit(row)} disabled={calendarBusy || (calendarDirty && selected?.id === row.id)}>Edit</button><button type="button" onClick={() => {setError('');setConfirmDelete(row);}} disabled={calendarBusy || (calendarDirty && selected?.id === row.id)}>Delete</button></div></td></tr>)}
       </tbody></table></div>}
       <div className="table-foot"><span>Page {page} of {Math.max(1, Math.ceil(total / PAGE_SIZE))}</span><div className="locations-pagination"><button type="button" disabled={loading || page === 1} onClick={() => setPage(p => p - 1)} aria-label="Previous page"><ChevronLeft size={17}/></button><button type="button" disabled={loading || page * PAGE_SIZE >= total} onClick={() => setPage(p => p + 1)} aria-label="Next page"><ChevronRight size={17}/></button></div></div>
     </section>
-    {selected && <section className="surface-card table-card"><div className="card-header table-head"><div><h3>Worktime by date — {selected.name}</h3><p>Assign one worktime for each work date.</p></div><div className="title-actions"><Button variant="filter" onClick={refreshDetails}>Refresh dates</Button><Button variant="primary" onClick={beginDetailCreate} disabled={!!worktimesError || worktimes.length === 0}><Plus size={16}/> Add date</Button><Button variant="filter" onClick={openBulk} disabled={!!worktimesError || worktimes.length === 0 || busy}>Bulk assign</Button><Button variant="filter" onClick={() => setSelected(null)}>Close</Button></div></div>
+    {selected && <section className="surface-card table-card"><div className="card-header table-head"><div><h3>Worktime by date — {selected.name}</h3><p>Assign one worktime for each work date.</p></div><div className="title-actions"><Button variant="filter" onClick={() => {refreshDetails();setCalendarReload(n => n + 1);}} disabled={calendarDirty || calendarBusy}>Refresh dates</Button><Button variant="primary" onClick={beginDetailCreate} disabled={calendarDirty || calendarBusy || !!worktimesError || worktimes.length === 0}><Plus size={16}/> Add date</Button><Button variant="filter" onClick={openBulk} disabled={calendarDirty || calendarBusy || !!worktimesError || worktimes.length === 0 || busy}>Bulk assign</Button><Button variant="filter" onClick={() => setRotationOpen(true)} disabled={calendarDirty || calendarBusy || !!worktimesError || worktimes.length === 0 || busy}>Weekly rotation</Button><Button variant="filter" onClick={() => { if (calendarBusy || (calendarDirty && !window.confirm('Discard pending calendar edits and close?'))) return; setSelected(null); setCalendarDirty(false); }}>Close</Button></div></div>
+      <ScheduleCalendarEditor key={selected.id} session={session} schedule={selected} worktimes={worktimes} onUnauthorized={onUnauthorized} onDirtyChange={setCalendarDirty} onBusyChange={setCalendarBusy} refreshToken={calendarReload} onSaved={() => { setDetailPage(1); refreshDetails(); }}/>
+      <div className="ta-calendar-list-toggle"><button type="button" onClick={() => setListVisible(v => !v)} aria-expanded={listVisible}>{listVisible ? 'Hide' : 'Show'} List View ({detailTotal} schedule dates)</button><span>Existing date-by-date actions are still available in List View.</span></div>
       {worktimesError && <div className="locations-error" role="status"><AlertCircle size={17}/>{worktimesError}</div>}
       {detailError && !detailEditor && <div className="locations-error" role="alert"><AlertCircle size={17}/>{detailError}</div>}
       {holidaysError && <div className="locations-error" role="status"><AlertCircle size={17}/>{holidaysError}</div>}
-      {detailLoading ? <p className="locations-loading">Loading dates…</p> : detailRows.length === 0 ? <EmptyState title="No dates configured" description="Add a date and select a worktime."/> :
+      {listVisible && (detailLoading ? <p className="locations-loading">Loading dates…</p> : detailRows.length === 0 ? <EmptyState title="No dates configured" description="Add a date and select a worktime."/> :
         <div className="table-scroll"><table><thead><tr><th>DATE / HOLIDAY</th><th>WORKTIME / HOURS</th><th>BREAK / TYPE</th><th>ACTIONS</th></tr></thead><tbody>
           {detailRows.map(d => {
             const w = worktimeById.get(d.worktime_id);
@@ -333,11 +342,11 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
               </div></div></td>
               <td>{w ? <><div>{w.break_minutes} min break{w.begin_lunch && w.end_lunch ? ` · ${shortTime(w.begin_lunch)}–${shortTime(w.end_lunch)}` : ''}</div>
                 <div className="schedule-worktime-sub">{w.is_overnight ? 'Overnight' : 'Regular'} · {w.is_holiday ? 'Holiday worktime' : 'Standard worktime'}</div></> : '—'}</td>
-              <td><div className="locations-actions"><button type="button" onClick={() => beginDetailEdit(d)}>Edit</button><button type="button" onClick={() => setCopyFrom(d)} disabled={holidaysLoading || !!holidaysError || busy} title="Copy this worktime to the following date">Copy next day</button><button type="button" onClick={() => setDetailDelete(d)}>Delete</button></div></td>
+              <td><div className="locations-actions"><button type="button" onClick={() => beginDetailEdit(d)} disabled={calendarDirty || calendarBusy}>Edit</button><button type="button" onClick={() => setCopyFrom(d)} disabled={calendarDirty || calendarBusy || holidaysLoading || !!holidaysError || busy} title="Copy this worktime to the following date">Copy next day</button><button type="button" onClick={() => setDetailDelete(d)} disabled={calendarDirty || calendarBusy}>Delete</button></div></td>
             </tr>;
           })}
-        </tbody></table></div>}
-      <div className="table-foot"><span>Page {detailPage} of {Math.max(1, Math.ceil(detailTotal / PAGE_SIZE))}</span><div className="locations-pagination"><button type="button" disabled={detailLoading || detailPage === 1} onClick={() => setDetailPage(p => p - 1)} aria-label="Previous detail page"><ChevronLeft size={17}/></button><button type="button" disabled={detailLoading || detailPage * PAGE_SIZE >= detailTotal} onClick={() => setDetailPage(p => p + 1)} aria-label="Next detail page"><ChevronRight size={17}/></button></div></div>
+        </tbody></table></div>)}
+      {listVisible && <div className="table-foot"><span>Page {detailPage} of {Math.max(1, Math.ceil(detailTotal / PAGE_SIZE))}</span><div className="locations-pagination"><button type="button" disabled={detailLoading || detailPage === 1} onClick={() => setDetailPage(p => p - 1)} aria-label="Previous detail page"><ChevronLeft size={17}/></button><button type="button" disabled={detailLoading || detailPage * PAGE_SIZE >= detailTotal} onClick={() => setDetailPage(p => p + 1)} aria-label="Next detail page"><ChevronRight size={17}/></button></div></div>}
     </section>}
     {editor && <div className="locations-backdrop"><section className="locations-dialog" role="dialog" aria-modal="true" aria-labelledby="schedule-editor"><h2 id="schedule-editor">{editor.mode === 'create' ? 'Add schedule' : 'Edit schedule'}</h2><p>Choose an organization level if the schedule is level-specific.</p>
       <form onSubmit={saveSchedule}><label htmlFor="sch-code">Code</label><input id="sch-code" required maxLength={20} disabled={busy} value={form.code} onChange={e => setForm(f => ({...f, code: e.target.value}))}/>
@@ -355,6 +364,7 @@ export function SchedulesPage({ session, onUnauthorized }: { session: AuthSessio
       </form></section></div>}
     {confirmDelete && <div className="locations-backdrop"><section className="locations-dialog" role="alertdialog" aria-modal="true" aria-labelledby="schedule-delete"><h2 id="schedule-delete">Delete schedule?</h2><p>Delete {confirmDelete.name} ({confirmDelete.code})? This is allowed only if it has no assigned dates/worktimes or employees.</p>
       <div className="locations-dialog-actions"><Button variant="filter" type="button" disabled={busy} onClick={() => setConfirmDelete(null)}>Cancel</Button><Button variant="primary" type="button" disabled={busy} onClick={removeSchedule}>{busy ? 'Deleting…' : 'Confirm delete'}</Button></div></section></div>}
+    {rotationOpen && selected && <WeeklyRotationPanel session={session} schedule={selected} worktimes={worktimes} onUnauthorized={onUnauthorized} onClose={() => setRotationOpen(false)} onApplied={count => { setRotationOpen(false); setNotice(`Weekly rotation applied: ${count} dates created.`); setDetailPage(1); refreshDetails(); setCalendarReload(n => n + 1); }}/>}
     {bulkOpen && selected && <div className="locations-backdrop"><section className="locations-dialog schedule-bulk-dialog" role="dialog" aria-modal="true" aria-labelledby="schedule-bulk-title">
       <h2 id="schedule-bulk-title">Bulk Worktime Assignment</h2>
       <p>{selected.name} · Assign up to 31 calendar days. Existing dates are always preserved.</p>

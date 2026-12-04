@@ -1,1 +1,546 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#f6f8fb"/><title>Time Attendance — UI Preview</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#f6f8fb"/><title>Time Attendance — UI Preview</title><!-- TA-WEEKLY-ROTATION-UI-V2:BEGIN -->
+<style data-ta-weekly-rotation-ui="2">
+/* Time Attendance / Weekly Rotation Modal UI, scoped v2.
+   Only affects dialogs positively identified by weekly-rotation-ui-v2.js. */
+.ta-weekly-rotation-dialog {
+  box-sizing: border-box !important;
+  width: min(960px, calc(100vw - 32px)) !important;
+  max-width: min(960px, calc(100vw - 32px)) !important;
+  min-width: 0 !important;
+  max-height: min(90dvh, 900px) !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+}
+.ta-weekly-rotation-dialog *,
+.ta-weekly-rotation-dialog *::before,
+.ta-weekly-rotation-dialog *::after {
+  box-sizing: border-box;
+}
+.ta-weekly-rotation-dialog .ta-rotation-week-card {
+  min-width: 0;
+  border: 1px solid #d6ddea !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  margin-bottom: 12px;
+  background: #fff;
+}
+.ta-weekly-rotation-dialog .ta-rotation-day-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  column-gap: 14px !important;
+  row-gap: 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.ta-weekly-rotation-dialog .ta-rotation-day-field {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+.ta-weekly-rotation-dialog select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  font-weight: 500 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  height: auto !important;
+  padding: 8px 32px 8px 11px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  color: #18253e !important;
+  background-color: #fff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364758b' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 15px 15px !important;
+  box-shadow: 0 1px 2px rgba(22, 31, 51, .04) !important;
+  cursor: pointer;
+}
+.ta-weekly-rotation-dialog select:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 1px;
+  border-color: #2563eb !important;
+}
+.ta-weekly-rotation-dialog select:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  background-color: #f1f5f9 !important;
+}
+.ta-weekly-rotation-dialog .ta-rotation-day-field label,
+.ta-weekly-rotation-dialog label.ta-rotation-day-field {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ta-weekly-rotation-dialog .ta-rotation-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.ta-weekly-rotation-dialog .ta-rotation-week-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+.ta-weekly-rotation-dialog .ta-rotation-expand-button {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 30px;
+  cursor: pointer;
+  margin-left: auto;
+}
+.ta-weekly-rotation-dialog .ta-rotation-expand-button:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+.ta-weekly-rotation-dialog .ta-rotation-expand-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.ta-weekly-rotation-dialog .ta-rotation-week-card.ta-rotation-collapsed .ta-rotation-day-grid {
+  display: none !important;
+}
+.ta-weekly-rotation-dialog .ta-rotation-week-card.ta-rotation-collapsed {
+  padding-bottom: 10px !important;
+}
+.ta-weekly-rotation-dialog .ta-rotation-week-card.ta-rotation-collapsed .ta-rotation-header {
+  margin-bottom: 0;
+}
+/* Scroll the content body, not the whole page; existing modal footer stays accessible. */
+.ta-weekly-rotation-dialog .modal-body,
+.ta-weekly-rotation-dialog [data-dialog-body] {
+  min-height: 0 !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+  .ta-weekly-rotation-dialog .ta-rotation-day-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 600px) {
+  .ta-weekly-rotation-dialog {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    padding: min(18px, 4vw) !important;
+  }
+  .ta-weekly-rotation-dialog .ta-rotation-day-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 9px !important;
+  }
+  .ta-weekly-rotation-dialog .ta-rotation-week-card {
+    padding: 12px !important;
+  }
+}
+
+</style>
+<script data-ta-weekly-rotation-ui="2">
+/* Time Attendance Weekly Rotation Planner UI hotfix v2
+   Presentational only: does not change reactive values, business logic or API calls.
+   Fail closed if the planner/card structure cannot be recognized. */
+(() => {
+  'use strict';
+  if (window.__TA_WEEKLY_ROTATION_UI_V2_LOADED__) return;
+  window.__TA_WEEKLY_ROTATION_UI_V2_LOADED__ = true;
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const state = new Map();
+  const info = { version: '2.0.0', status: 'waiting-for-planner', weekCount: 0, gridCount: 0, lastError: '' };
+  window.__TA_WEEKLY_ROTATION_UI_V2__ = info;
+  const normalize = text => (text || '').replace(/\s+/g, ' ').trim();
+  const isWeekTitle = text => /^Rotation Week\s+([1-9]|1[0-2])$/i.test(normalize(text));
+  const headingElements = root => Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6,strong,b,span,div,p'))
+    .filter(el => el.childElementCount < 3 && isWeekTitle(el.textContent))
+    .filter(el => !Array.from(el.children).some(child => isWeekTitle(child.textContent)));
+  function matchesPlanner(el) {
+    if (!el) return false;
+    const text = el.textContent || '';
+    return /Rotation Week\s+1/i.test(text) && (/Up to 12 complete weeks/i.test(text) || /Not assigned/i.test(text)) && el.querySelectorAll('select').length >= 3;
+  }
+  function findRoot() {
+    if (!document.body || !document.body.textContent.includes('Rotation Week 1')) return null;
+    const candidates = Array.from(document.querySelectorAll('[role="dialog"],[aria-modal="true"],.modal-card,.modal-content,.dialog-content,.dialog-panel'))
+      .filter(matchesPlanner).filter(el => el !== document.body);
+    if (candidates.length) {
+      const card = candidates.find(el => el.matches('.modal-card,.dialog-panel'));
+      if (card) return card;
+      const styledPanel = candidates.find(el => {
+        const style = window.getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return rect.width >= 275 && rect.width < window.innerWidth &&
+          style.backgroundColor !== 'transparent' &&
+          !/rgba?\(0,\s*0,\s*0,\s*0\)/.test(style.backgroundColor) &&
+          (parseFloat(style.borderTopLeftRadius) >= 5 || style.boxShadow !== 'none');
+      });
+      if (styledPanel) return styledPanel;
+    }
+    // Fallback for utility-class modals: find the visual panel, not its full-screen overlay.
+    const needle = Array.from(document.querySelectorAll('p,span,small,div'))
+      .filter(el => (el.textContent || '').includes('Up to 12 complete weeks'))
+      .sort((a,b) => a.textContent.length - b.textContent.length)[0];
+    if (!needle) return null;
+    let el = needle.parentElement;
+    let best = null;
+    for (let depth = 0; el && depth < 12 && el !== document.body; depth++, el = el.parentElement) {
+      if (!matchesPlanner(el)) continue;
+      const style = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 275 || rect.width > window.innerWidth + 2) continue;
+      const opaque = style.backgroundColor && !/rgba?\(0,\s*0,\s*0,\s*0\)/.test(style.backgroundColor)
+        && style.backgroundColor !== 'transparent';
+      const decorated = parseFloat(style.borderTopLeftRadius) >= 5 || style.boxShadow !== 'none';
+      if (opaque && decorated) best = el;
+      if (style.position === 'fixed' && rect.width > window.innerWidth * .93 && rect.height > window.innerHeight * .85) break;
+    }
+    return best;
+  }
+  function findWeekCard(title, root) {
+    let node = title.parentElement;
+    while (node && node !== root) {
+      const text = normalize(node.textContent);
+      const titles = text.match(/Rotation Week\s+(?:[1-9]|1[0-2])/gi) || [];
+      if (node.querySelectorAll('select').length >= 7 && titles.length === 1 && days.every(d => text.includes(d))) return node;
+      if (titles.length > 1) break;
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function commonAncestor(elements, stop) {
+    let node = elements[0] && elements[0].parentElement;
+    while (node && node !== stop) {
+      if (elements.every(el => node.contains(el))) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function fieldFor(select, grid) {
+    let el = select.parentElement;
+    while (el && el !== grid) {
+      const text = normalize(el.textContent);
+      if (days.some(day => text.startsWith(day)) && el.querySelectorAll('select').length === 1) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return select.parentElement;
+  }
+  function findHeader(title, card, grid) {
+    let node = title.parentElement;
+    while (node && node !== card) {
+      if (node.parentElement === card) return node;
+      if (node.nextElementSibling === grid) return node;
+      node = node.parentElement;
+    }
+    return title.parentElement;
+  }
+  function installCollapseButton(card, title, header, weekNumber) {
+    // Never alter/remove controls owned by Vue/React. An adjacent button only toggles CSS visibility.
+    let button = card.querySelector('.ta-rotation-expand-button');
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'ta-rotation-expand-button';
+      button.setAttribute('aria-label', `Toggle Rotation Week ${weekNumber}`);
+      button.setAttribute('data-ta-week', String(weekNumber));
+      (header || title.parentElement || card).appendChild(button);
+    }
+    const collapsed = state.has(weekNumber) ? state.get(weekNumber) : weekNumber > 1;
+    card.classList.toggle('ta-rotation-collapsed', collapsed);
+    const label = collapsed ? 'Expand' : 'Collapse';
+    if (button.textContent !== label) button.textContent = label;
+    button.setAttribute('aria-expanded', String(!collapsed));
+  }
+  function enhance() {
+    try {
+      const root = findRoot();
+      if (!root) { info.status = 'waiting-for-planner'; return; }
+      root.classList.add('ta-weekly-rotation-dialog');
+      const titles = headingElements(root);
+      const seen = new Set();
+      let gridCount = 0;
+      for (const title of titles) {
+        const match = normalize(title.textContent).match(/^Rotation Week\s+(\d+)$/i);
+        const number = match && Number(match[1]);
+        if (!number || seen.has(number)) continue;
+        const card = findWeekCard(title, root);
+        if (!card) continue;
+        const selects = Array.from(card.querySelectorAll('select'));
+        if (selects.length !== 7) continue; // Fail-closed if form structure differs.
+        const grid = commonAncestor(selects, card);
+        if (!grid || grid.contains(title)) continue; // Never convert the card/header into a grid.
+        const header = findHeader(title, card, grid);
+        card.classList.add('ta-rotation-week-card');
+        grid.classList.add('ta-rotation-day-grid');
+        title.classList.add('ta-rotation-week-title');
+        if (header && header !== card) header.classList.add('ta-rotation-header');
+        for (const select of selects) {
+          const field = fieldFor(select, grid);
+          if (field && field !== grid) field.classList.add('ta-rotation-day-field');
+        }
+        installCollapseButton(card, title, header, number);
+        seen.add(number);
+        gridCount++;
+      }
+      info.weekCount = seen.size;
+      info.gridCount = gridCount;
+      info.status = gridCount ? 'active' : 'structure-not-matched';
+    } catch (err) {
+      info.status = 'error';
+      info.lastError = String(err && err.message || err);
+      console.warn('[Time Attendance rotation UI v2]', err);
+    }
+  }
+  document.addEventListener('click', (event) => {
+    const button = event.target && event.target.closest && event.target.closest('.ta-rotation-expand-button');
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const card = button.closest('.ta-rotation-week-card');
+    if (!card) return;
+    const number = Number(button.dataset.taWeek);
+    const newCollapsed = !card.classList.contains('ta-rotation-collapsed');
+    state.set(number, newCollapsed);
+    card.classList.toggle('ta-rotation-collapsed', newCollapsed);
+    button.textContent = newCollapsed ? 'Expand' : 'Collapse';
+    button.setAttribute('aria-expanded', String(!newCollapsed));
+  }, true);
+  let scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => { scheduled = false; enhance(); });
+  }
+  const observer = new MutationObserver(mutations => {
+    if (mutations.some(m => m.type === 'childList' || m.type === 'characterData')) schedule();
+  });
+  function start() {
+    observer.observe(document.body, {subtree:true,childList:true,characterData:true});
+    schedule();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();
+
+</script>
+<!-- TA-WEEKLY-ROTATION-UI-V2:END -->
+<!-- TA-WEEKLY-ROTATION-DATES-V3:BEGIN -->
+<style data-ta-weekly-rotation-dates="3">
+/* Time Attendance — Weekly Rotation date controls v3.
+   This layer supplements, rather than replaces, the v2 modal/week styling.
+   All selectors are scoped to a positive planner identification. */
+.ta-weekly-rotation-dates-v3 input[type="date"],
+.ta-weekly-rotation-dates-v3 .ta-rotation-date-input {
+  --ta-weekly-rotation-date-v3-applied: yes;
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 9px 12px !important;
+  margin: 0 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 9px !important;
+  background-color: #fff !important;
+  color: #18253e !important;
+  color-scheme: light;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  box-shadow: 0 1px 2px rgba(22, 31, 51, .05) !important;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.ta-weekly-rotation-dates-v3 input[type="date"]:hover:not(:disabled) {
+  border-color: #94a3b8 !important;
+}
+.ta-weekly-rotation-dates-v3 input[type="date"]:focus,
+.ta-weekly-rotation-dates-v3 input[type="date"]:focus-visible {
+  border-color: #2563eb !important;
+  outline: 2px solid rgba(37, 99, 235, .18) !important;
+  outline-offset: 1px !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .09) !important;
+}
+.ta-weekly-rotation-dates-v3 input[type="date"]:disabled {
+  background-color: #f1f5f9 !important;
+  color: #64748b !important;
+  opacity: .72;
+  cursor: not-allowed;
+}
+.ta-weekly-rotation-dates-v3 input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: .8;
+  padding: 3px;
+  margin: 0 0 0 6px;
+}
+.ta-weekly-rotation-dates-v3 .ta-rotation-date-field {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.ta-weekly-rotation-dates-v3 .ta-rotation-date-field > label,
+.ta-weekly-rotation-dates-v3 .ta-rotation-date-label {
+  display: block;
+  margin-bottom: 7px !important;
+  font-size: 12px !important;
+  line-height: 1.4;
+  font-weight: 600 !important;
+  color: #334155 !important;
+}
+/* Enhance the date-row only when its structure has been verified by the v3 script. */
+.ta-weekly-rotation-dates-v3 .ta-rotation-date-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+@media (max-width: 600px) {
+  .ta-weekly-rotation-dates-v3 .ta-rotation-date-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+  /* Prevent iOS Safari automatic input zoom while remaining readable. */
+  .ta-weekly-rotation-dates-v3 input[type="date"] {
+    font-size: 16px !important;
+  }
+}
+
+</style>
+<script data-ta-weekly-rotation-dates="3">
+/* Time Attendance — Weekly Rotation date controls v3.
+ * Presentational only. Does not replace inputs, change values, dispatch events,
+ * or modify form submission, Vue/React state, permissions or backend requests.
+ */
+(() => {
+  'use strict';
+  if (window.__TA_WEEKLY_ROTATION_DATE_UI_V3_LOADED__) return;
+  window.__TA_WEEKLY_ROTATION_DATE_UI_V3_LOADED__ = true;
+  const info = {
+    version: '3.0.0', status: 'waiting-for-planner', dateInputs: 0,
+    fieldCount: 0, dateGrid: false, styled: false, lastError: ''
+  };
+  window.__TA_WEEKLY_ROTATION_DATE_UI_V3__ = info;
+  const norm = text => String(text || '').replace(/\s+/g, ' ').trim();
+  const starts = /Start\s*date\s*\(Monday\)/i;
+  const ends = /End\s*date\s*\(Sunday\)/i;
+  function matches(el) {
+    if (!el || !el.querySelectorAll) return false;
+    const text = norm(el.textContent);
+    return starts.test(text) && ends.test(text) && /Rotation\s*Week\s*1/i.test(text)
+      && el.querySelectorAll('input[type="date"]').length >= 2;
+  }
+  function findRoot() {
+    const v2 = Array.from(document.querySelectorAll('.ta-weekly-rotation-dialog')).find(matches);
+    if (v2) return v2;
+    const candidates = Array.from(document.querySelectorAll(
+      '.modal-card,[role="dialog"],[aria-modal="true"],.modal-content,.dialog-content,.dialog-panel'
+    )).filter(matches);
+    if (candidates.length) {
+      const card = candidates.find(el => el.matches('.modal-card,.modal-content,.dialog-panel'));
+      return card || candidates[candidates.length - 1];
+    }
+    // Fallback: the smallest ancestor containing both date fields and the week form.
+    for (const date of document.querySelectorAll('input[type="date"]')) {
+      let el = date.parentElement;
+      for (let i = 0; el && el !== document.body && i < 12; ++i, el = el.parentElement) {
+        if (matches(el)) return el;
+      }
+    }
+    return null;
+  }
+  function findDateField(input, root) {
+    let el = input.parentElement;
+    while (el && el !== root) {
+      const t = norm(el.textContent);
+      if ((starts.test(t) || ends.test(t)) && el.querySelectorAll('input[type="date"]').length === 1
+          && t.length < 150) return el;
+      el = el.parentElement;
+    }
+    return input.parentElement !== root ? input.parentElement : null;
+  }
+  function commonAncestor(a, b, root) {
+    for (let node = a && a.parentElement; node && node !== root; node = node.parentElement) {
+      if (node.contains(b)) return node;
+    }
+    return null;
+  }
+  function enhance() {
+    try {
+      const root = findRoot();
+      if (!root) {
+        info.status = 'waiting-for-planner';
+        info.dateInputs = 0; info.fieldCount = 0; info.dateGrid = false; info.styled = false;
+        return;
+      }
+      root.classList.add('ta-weekly-rotation-dates-v3');
+      const dates = Array.from(root.querySelectorAll('input[type="date"]'));
+      for (const date of dates) date.classList.add('ta-rotation-date-input');
+      const startLabel = Array.from(root.querySelectorAll('label')).find(el => starts.test(norm(el.textContent)));
+      const endLabel = Array.from(root.querySelectorAll('label')).find(el => ends.test(norm(el.textContent)));
+      if (startLabel) startLabel.classList.add('ta-rotation-date-label');
+      if (endLabel) endLabel.classList.add('ta-rotation-date-label');
+      let fields = [];
+      if (dates.length >= 2) {
+        fields = [findDateField(dates[0], root), findDateField(dates[1], root)];
+        fields.forEach(field => { if (field) field.classList.add('ta-rotation-date-field'); });
+        // Only restructure a two-field row; never transform a form or whole modal.
+        const [a, b] = fields;
+        const row = a && b && a !== b ? commonAncestor(a, b, root) : null;
+        if (row && row !== root && row.querySelectorAll('input[type="date"]').length === 2
+            && row.querySelectorAll('select,textarea,button').length === 0
+            && row.children.length === 2 && norm(row.textContent).length < 170) {
+          row.classList.add('ta-rotation-date-grid');
+        }
+      }
+      const computed = window.getComputedStyle(dates[0]);
+      info.dateInputs = dates.length;
+      info.fieldCount = fields.filter(Boolean).length;
+      info.dateGrid = Boolean(root.querySelector('.ta-rotation-date-grid'));
+      info.styled = computed.getPropertyValue('--ta-weekly-rotation-date-v3-applied').trim() === 'yes' && computed.height === '42px';
+      info.status = info.styled ? 'active' : 'css-not-applied';
+    } catch (error) {
+      info.status = 'error';
+      info.lastError = String(error && error.message || error);
+      console.warn('[Time Attendance rotation date UI v3]', error);
+    }
+  }
+  let scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => { scheduled = false; enhance(); });
+  }
+  const observer = new MutationObserver(changes => {
+    if (changes.some(change => change.type === 'childList' || change.type === 'characterData')) schedule();
+  });
+  function start() {
+    observer.observe(document.body, {subtree: true, childList: true, characterData: true});
+    schedule();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
+  else start();
+})();
+
+</script>
+<!-- TA-WEEKLY-ROTATION-DATES-V3:END -->
+</head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

@@ -1,0 +1,20 @@
+.ta-rotation-dialog { width: min(970px, calc(100vw - 36px)); max-width: 970px; max-height: calc(100vh - 48px); overflow-y: auto; }
+.ta-rotation-range { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:18px 0 10px; }
+.ta-rotation-range label { display:flex; flex-direction:column; gap:7px; font-weight:600; font-size:13px; }
+.ta-rotation-range input { width:100%; min-width:0; box-sizing:border-box; }
+.ta-rotation-help { font-size:12px; line-height:1.5; opacity:.82; margin:8px 0 16px; }
+.ta-rotation-weeks { display:grid; gap:14px; }
+.ta-rotation-week { padding:16px; border:1px solid var(--border-color, #d6dce4); border-radius:12px; }
+.ta-rotation-week-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+.ta-rotation-days { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
+.ta-rotation-days label { display:flex; flex-direction:column; gap:5px; min-width:0; font-size:12px; font-weight:600; }
+.ta-rotation-days select { width:100%; min-width:0; box-sizing:border-box; }
+.ta-rotation-link, .ta-rotation-add { display:inline-flex; align-items:center; gap:6px; background:transparent; border:0; color:inherit; text-decoration:underline; cursor:pointer; font:inherit; font-size:12px; padding:5px 0; }
+.ta-rotation-add { margin:8px 0; }
+.ta-rotation-link:disabled, .ta-rotation-add:disabled { opacity:.5; cursor:not-allowed; }
+.ta-rotation-preview { border:1px solid var(--border-color, #d6dce4); padding:14px; border-radius:12px; margin:14px 0; }
+.ta-rotation-totals { display:flex; flex-wrap:wrap; gap:6px 18px; padding:10px 0; font-size:12px; }
+.ta-rotation-alert { color:#b54334; font-weight:600; font-size:12px; }
+.ta-rotation-breakdown { max-height:220px; overflow:auto; font-size:12px; line-height:1.8; margin-top:10px; padding:10px; border:1px solid var(--border-color, #d6dce4); border-radius:8px; }
+.ta-rotation-dialog .locations-form-error { display:flex; align-items:flex-start; gap:7px; }
+@media(max-width:650px) { .ta-rotation-range,.ta-rotation-days {grid-template-columns:1fr;} .ta-rotation-week{padding:10px;} }
